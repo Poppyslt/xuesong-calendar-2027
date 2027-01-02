@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>雪总 2027年1月月历</title>
+<script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
+<style>
+  :root{
+    --navy:#17365D; --blue:#1F4E78; --blue-light:#E9EFF8; --blue-mid:#D9E2F3;
+    --warm:#FFF9E8; --warm-deep:#FFF2D6; --amber:#9C6500; --orange:#FDEBCF;
+    --gray:#F2F2F2; --gray-text:#94A3B8; --ink:#1F2937; --muted:#64748B;
+    --line:#D7E0EC; --white:#FFFFFF; --teal:#0F766E;
+    --mint:#E4F4EC; --mint-deep:#C9EDDC; --mint-line:#C2E6D4;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;
+    color:var(--ink);background:#F5F7FB;line-height:1.55;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1320px;margin:0 auto;padding:24px 20px 56px}
+  header{background:linear-gradient(135deg,var(--navy) 0%,var(--blue) 100%);color:#fff;border-radius:16px;
+    padding:28px 32px;box-shadow:0 10px 30px rgba(23,54,93,.18)}
+  header h1{font-size:28px;font-weight:700;letter-spacing:.5px}
+  .kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin:20px 0}
+  .kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;
+    box-shadow:0 2px 8px rgba(23,54,93,.04)}
+  .kpi .num{font-size:28px;font-weight:700;color:var(--navy);line-height:1.2}
+  .kpi .lab{font-size:12px;color:var(--muted);margin-top:4px;word-break:break-word}
+  section{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px 24px;margin-bottom:20px;
+    box-shadow:0 2px 10px rgba(23,54,93,.04)}
+  h2{font-size:18px;color:var(--navy);font-weight:700;display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  h2::before{content:"";width:4px;height:18px;background:var(--blue);border-radius:2px}
+  .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--muted);margin-bottom:14px}
+  .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:5px;border:1px solid var(--line)}
+  .cal-note{margin-top:12px;background:#FFF9E8;border:1px solid #F0DFAE;border-left:3px solid #9C6500;
+    border-radius:8px;padding:10px 14px;font-size:12.5px;color:#9C6500}
+  .cal-scroll{overflow-x:auto}
+  .cal{min-width:1120px}
+  .cal .wd{display:grid;grid-template-columns:repeat(7,1fr);margin-bottom:6px}
+  .cal .wd div{text-align:center;font-weight:700;font-size:13px;padding:9px 0;border-radius:8px;
+    background:var(--blue);color:#fff}
+  .cal .wd div.we{background:#64748B}
+  .cal .week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:6px}
+  .cell{border:1px solid var(--line);border-radius:9px;padding:9px 8px;min-height:126px;background:#fff;position:relative}
+  .cell.editable{cursor:pointer;transition:box-shadow .15s,outline .15s}
+  .cell.editable::after{content:"✎";position:absolute;right:6px;bottom:4px;font-size:11px;color:var(--blue);
+    background:rgba(255,255,255,.88);border:1px solid var(--line);border-radius:4px;padding:0 4px;opacity:0;transition:.15s;line-height:1.4}
+  .cell.editable:hover{outline:2px solid var(--blue);outline-offset:-2px;box-shadow:0 4px 14px rgba(23,54,93,.14)}
+  .cell.editable:hover::after{opacity:1}
+  .cell.out{background:#FAFAFA;color:#CBD5E1}
+  .cell.weekend{background:var(--gray)}
+  .cell.fixed{background:var(--blue-light)}
+  .cell.book{background:var(--mint);border-color:var(--mint-line)}
+  .cell.sug{background:var(--warm);border-color:#F0DFAE}
+  .cell.sunfixed{background:var(--orange);border-color:#F3D5A8}
+  .cell .d{font-size:12px;font-weight:700;color:var(--navy);margin-bottom:6px;display:flex;justify-content:space-between}
+  .cell.out .d{color:#CBD5E1}
+  .cell.weekend .d{color:var(--gray-text)}
+  .cell.sunfixed .d{color:var(--amber)}
+  .cell.book .d{color:#146C5C}
+  .cell.sug .d{color:var(--amber)}
+  .ev{font-size:11px;line-height:1.42;padding:5px 7px;margin-bottom:5px;border-radius:6px;
+    background:#fff;border-left:3px solid var(--teal);box-shadow:0 1px 3px rgba(0,0,0,.05);word-break:break-word}
+  .ev.fix{border-left-color:var(--blue);background:#F4F8FF}
+  .ev.book{border-left:none;background:var(--mint-deep);padding:5px 8px}
+  .ev.sug{border-left:none;background:#FDEFCF;padding:5px 8px}
+  .ev .t{color:var(--ink);font-weight:500}
+  .ev .hd{white-space:nowrap}
+  footer{text-align:center;color:var(--muted);font-size:12px;margin-top:22px}
+  .mask{position:fixed;inset:0;background:rgba(15,23,42,.45);display:none;align-items:center;justify-content:center;z-index:99;padding:16px}
+  .mask.show{display:flex}
+  .modal{background:#fff;border-radius:14px;width:min(700px,100%);max-height:90vh;display:flex;flex-direction:column;
+    box-shadow:0 20px 60px rgba(15,23,42,.25)}
+  .modal .mh{display:flex;align-items:center;justify-content:space-between;padding:15px 20px;border-bottom:1px solid var(--line)}
+  .modal .mh b{font-size:16px;color:var(--navy)}
+  .modal .mh .x{border:none;background:none;font-size:22px;color:var(--muted);cursor:pointer;line-height:1}
+  .modal .mb{padding:16px 20px;overflow:auto}
+  .modal .mf{padding:12px 20px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .sec-title{font-size:12px;font-weight:700;color:var(--navy);margin:4px 0 10px}
+  .item{border:1px solid var(--line);border-radius:9px;padding:9px 12px;margin-bottom:8px;background:#FAFBFD;
+    display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+  .item .meta{font-size:11.5px;color:var(--muted);margin-bottom:2px}
+  .item .ttl{font-size:13px;font-weight:600;color:var(--ink);word-break:break-word}
+  .item .acts{display:flex;gap:6px;flex-shrink:0}
+  .mini{border:1px solid var(--line);background:#fff;border-radius:6px;padding:3px 9px;font-size:11.5px;cursor:pointer;color:var(--blue)}
+  .mini:hover{border-color:var(--blue);background:#F4F8FF}
+  .mini.danger{color:#B42318;border-color:#F3C6C0}
+  .mini.danger:hover{background:#FFF5F4}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+  .grid label{font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+  .grid label.full{grid-column:1/-1}
+  .grid input,.grid select,.grid textarea{border:1px solid var(--line);border-radius:7px;padding:7px 9px;font-size:13px;
+    color:var(--ink);font-family:inherit;background:#fff}
+  .grid textarea{min-height:54px;resize:vertical}
+  .check{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);margin-top:8px}
+  .msg{font-size:12px;margin-top:8px;min-height:16px;color:var(--muted)}
+  .msg.err{color:#B42318}
+  .msg.ok{color:#146C5C}
+  .primary{background:var(--blue);color:#fff;border:1px solid var(--blue);border-radius:8px;padding:7px 16px;font-size:12.5px;cursor:pointer}
+  .primary:disabled{opacity:.5;cursor:not-allowed}
+  .btn{border:1px solid var(--line);background:#fff;color:var(--muted);border-radius:8px;padding:7px 14px;font-size:12.5px;cursor:pointer}
+  @media(max-width:860px){.kpis{grid-template-columns:1fr}.grid{grid-template-columns:1fr}}
+  @media print{body{background:#fff}.wrap{padding:0}header{box-shadow:none}section{box-shadow:none;break-inside:avoid}
+    .cal{min-width:0}.cell.editable::after{display:none}.mask{display:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>雪总 2027年1月月历</h1>
+  </header>
+  <section>
+    <h2>1月月历视图</h2>
+    <div class="legend">
+      <span><i style="background:#E9EFF8"></i>固定会议</span>
+      <span><i style="background:#E4F4EC"></i>预约会议</span>
+      <span><i style="background:#FDEBCF"></i>周末会议</span>
+      <span><i style="background:#F2F2F2"></i>周末无会</span>
+      <span>【雪总＋赖老师】同一场会议，两位老师均参加</span>
+      <span style="margin-left:auto;color:#146C5C">点击任意日期格即可编辑</span>
+    </div>
+    <div class="cal-scroll"><div class="cal" id="cal"></div></div>
+    <div class="cal-note">备注：阮菁卿、罗晓研「马来/新加坡确址会」（45分钟，需雪总、赖老师参与）原预约日期为「待预约」，暂未排入月历，待日期确定后再安排。李小乐『新加坡全菜单定价』已确认 1/29 09:00–12:00（原排 15:30–18:30，后调整为上午；原表 1月30日年份存疑仅作备注）。</div>
+    <div class="cal-note" style="margin-top:6px">备注：1月18日（周一）13:00–17:00 朱鲁阳「支援管理团队人员面试（店长及管理组）」按预约会议计入，时长待人数确定，朱鲁阳沟通「要确定下人选人数才能定，暂时先预定半天吧」，暂按半天 4 小时排入，待人选人数确定后再定最终时长。</div>
+    <div class="kpis">
+      <div class="kpi"><div class="num" id="kpiTotal">15</div><div class="lab" id="kpiTotalLab">会议总场次（8 场固定 + 7 场预约）</div></div>
+      <div class="kpi"><div class="num" id="kpiDays">11</div><div class="lab" id="kpiDaysLab">会议日（1/5、1/8、1/9、1/10、1/13、1/15、1/18、1/20、1/25、1/27、1/29）</div></div>
+    </div>
+  </section>
+</div>
+<div class="mask" id="mask">
+  <div class="modal">
+    <div class="mh"><b id="mtitle">编辑日程</b><button class="x" id="xBtn" type="button">×</button></div>
+    <div class="mb">
+      <div id="items"></div>
+      <div class="sec-title" style="margin-top:14px">新增 / 修改会议</div>
+      <div class="grid">
+        <label>时间（如 14:00–16:30，或「时段待定」，或留空）<input id="fTime" type="text" placeholder="14:00–16:30"></label>
+        <label>预约人（固定会议可留空）<input id="fWho" type="text" placeholder="如：朱鲁阳"></label>
+        <label class="full">会议主题<input id="fName" type="text" placeholder="请输入会议主题"></label>
+        <label>会议类型<select id="fCat"><option value="book">预约会议（绿色）</option><option value="fix">固定会议（浅蓝）</option></select></label>
+        <label>备注（可选）<textarea id="fNote" placeholder="补充说明"></textarea></label>
+      </div>
+      <label class="check"><input id="fDual" type="checkbox">【雪总＋赖老师】双老师同会</label>
+      <div class="msg" id="fmsg"></div>
+      <div class="msg" id="sync" style="margin-top:2px"></div>
+    </div>
+    <div class="mf">
+      <button class="btn" id="cancelBtn" type="button">关闭</button>
+      <div style="display:flex;gap:8px">
+        <button class="mini danger" id="delBtn" type="button" style="display:none;padding:7px 14px;font-size:12.5px">删除当前编辑</button>
+        <button class="primary" id="saveBtn" type="button">新增会议</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+var DB = 'https://xuesong-calendar-2027-default-rtdb.firebaseio.com/meetings.json';
+var BASE = {"m01":{"d":"2027-01-05","s":"14:00","e":"16:30","name":"经营复盘会","cat":"fix","who":"—","dual":false},"m02":{"d":"2027-01-05","s":"16:30","e":"17:00","name":"当月重点追踪内容确认+各板块27目标&26复盘资料审核","cat":"book","who":"孙礼彤","dual":false},"m03":{"d":"2027-01-08","s":"","e":"","name":"集团年会","cat":"fix","who":"—","dual":false},"m04":{"d":"2027-01-09","s":"","e":"","name":"国际事业部2026年复盘会暨2027年目标发布会","cat":"fix","who":"—","dual":false},"m05":{"d":"2027-01-10","s":"时段待定","e":"","name":"品牌分享会","cat":"fix","who":"—","dual":false},"m06":{"d":"2027-01-13","s":"13:00","e":"14:00","name":"开斋节与春节2份方案评审（1/20前定稿）","cat":"book","who":"品牌市场","dual":true},"m07":{"d":"2027-01-15","s":"时段待定","e":"","name":"国际部全员个人行动计划的发布（初版）","cat":"fix","who":"—","dual":false},"m08":{"d":"2027-01-18","s":"13:00","e":"17:00","name":"支援管理团队人员面试（店长及管理组）","cat":"book","who":"朱鲁阳","dual":false},"m09":{"d":"2027-01-20","s":"时段待定","e":"","name":"国际部全员个人行动计划的发布（终版）","cat":"fix","who":"—","dual":false},"m10":{"d":"2027-01-25","s":"14:00","e":"15:00","name":"下月重点工作事项审核会议，输出《国际部月度重点一页纸》初版","cat":"fix","who":"—","dual":false},"m11":{"d":"2027-01-27","s":"09:00","e":"10:30","name":"1月项目里程碑验收会（PM周会）","cat":"book","who":"朱鲁阳","dual":false},"m12":{"d":"2027-01-27","s":"13:00","e":"14:00","name":"2027年马来行动计划1份评审（1/30过审）","cat":"book","who":"品牌市场","dual":true},"m13":{"d":"2027-01-27","s":"14:00","e":"14:30","name":"国际部策略发布会内容审核","cat":"book","who":"孙礼彤","dual":false},"m14":{"d":"2027-01-29","s":"09:00","e":"12:00","name":"新加坡全菜单定价","cat":"book","who":"李小乐","dual":false},"m15":{"d":"2027-01-29","s":"13:00","e":"15:00","name":"国际部目标发布会","cat":"fix","who":"—","dual":false}};
+var WEEKS = [
+  ["2026-12-28","2026-12-29","2026-12-30","2026-12-31","2027-01-01","2027-01-02","2027-01-03"],
+  ["2027-01-04","2027-01-05","2027-01-06","2027-01-07","2027-01-08","2027-01-09","2027-01-10"],
+  ["2027-01-11","2027-01-12","2027-01-13","2027-01-14","2027-01-15","2027-01-16","2027-01-17"],
+  ["2027-01-18","2027-01-19","2027-01-20","2027-01-21","2027-01-22","2027-01-23","2027-01-24"],
+  ["2027-01-25","2027-01-26","2027-01-27","2027-01-28","2027-01-29","2027-01-30","2027-01-31"]
+];
+var WD = ["周一","周二","周三","周四","周五","周六","周日"];
+var MEETINGS = Object.keys(BASE).map(function(k){ var v=BASE[k]; v._id=k; return v; });
+var CLOUD_READY = false, LAST_SIG = '';
+var CURDAY = '', EDITID = '', PENDING_DEL = '';
+
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function dayLabel(iso){ var p=iso.split('-'); return (+p[1])+'月'+(+p[2])+'日'; }
+function dispWho(m){ return (m.who==='品牌市场')?'殷一行':((m.who==='—'||!m.who)?'':m.who); }
+function timeStr(m){
+  if(!m.s) return '';
+  return (m.s==='时段待定')?'时段待定':(m.s+(m.e?('–'+m.e):''));
+}
+function sortM(){
+  MEETINGS.sort(function(a,b){
+    if(a.d!==b.d) return a.d<b.d?-1:1;
+    var ka=(a.s===''||a.s==='时段待定')?0:1, kb=(b.s===''||b.s==='时段待定')?0:1;
+    if(ka!==kb) return ka-kb;
+    return String(a.s||'')<String(b.s||'')?-1:(String(a.s||'')>String(b.s||'')?1:0);
+  });
+}
+function byDate(iso){ return MEETINGS.filter(function(m){return m.d===iso;}); }
+
+function renderCalendar(){
+  var h = '<div class="wd">' + WD.map(function(w,i){return '<div class="'+(i>=5?'we':'')+'">'+w+'</div>';}).join('') + '</div>';
+  WEEKS.forEach(function(week,wi){
+    h += '<div class="week">';
+    week.forEach(function(iso,ci){
+      var evs = byDate(iso);
+      var out = iso<'2027-01-01' || iso>'2027-01-31';
+      var cls = ['cell'];
+      if(out) cls.push('out');
+      else {
+        cls.push('editable');
+        if(ci>=5 && evs.length>0) cls.push('sunfixed');
+        else if(ci>=5) cls.push('weekend');
+        else if(evs.some(function(m){return m.cat==='book';})) cls.push('book');
+        else if(evs.some(function(m){return m.cat==='sug';})) cls.push('sug');
+        else if(evs.some(function(m){return m.cat==='fix';})) cls.push('fixed');
+      }
+      var body = '<div class="d"><span>'+dayLabel(iso)+'</span><span>'+WD[ci]+'</span></div>';
+      evs.forEach(function(m){
+        var who = dispWho(m), ts = timeStr(m);
+        var head = [ts,who].filter(Boolean).map(esc).join(' ');
+        var topic = esc(m.name) + (m.dual?'【雪总＋赖老师】':'');
+        var line = head ? ('<span class="hd">'+head+'</span><br>'+topic) : topic;
+        body += '<div class="ev '+esc(m.cat||'fix')+'"><span class="t">'+line+'</span></div>';
+      });
+      h += '<div class="'+cls.join(' ')+'"'+(out?'':' data-iso="'+iso+'"')+'>'+body+'</div>';
+    });
+    h += '</div>';
+  });
+  $('cal').innerHTML = h;
+}
+function renderKpis(){
+  var total = MEETINGS.length;
+  var fix = MEETINGS.filter(function(m){return m.cat==='fix';}).length;
+  var book = MEETINGS.filter(function(m){return m.cat==='book';}).length;
+  var days = [];
+  MEETINGS.forEach(function(m){ if(days.indexOf(m.d)<0) days.push(m.d); });
+  days.sort();
+  $('kpiTotal').textContent = String(total);
+  $('kpiTotalLab').textContent = '会议总场次（'+fix+' 场固定 + '+book+' 场预约）';
+  $('kpiDays').textContent = String(days.length);
+  $('kpiDaysLab').textContent = '会议日（'+days.map(function(d){var p=d.split('-');return (+p[1])+'/'+(+p[2]);}).join('、')+'）';
+}
+function apply(){ sortM(); renderCalendar(); renderKpis(); }
+
+function loadCloud(silent){
+  return fetch(DB,{cache:'no-store'}).then(function(r){
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    return r.json();
+  }).then(function(o){
+    CLOUD_READY = true;
+    MEETINGS = Object.keys(o||{}).map(function(k){
+      var v = (o[k] && typeof o[k]==='object') ? o[k] : {};
+      v._id = k; return v;
+    }).filter(function(x){ return x.d && x.name; });
+    var sig = JSON.stringify(MEETINGS.map(function(m){
+      return [m._id,m.d,m.s,m.e,m.name,m.cat,m.who,m.dual,m.note];
+    }));
+    if(sig !== LAST_SIG){ LAST_SIG = sig; apply(); }
+    var s = $('sync');
+    if(s){ s.textContent = '云端已同步'; s.className='msg ok'; }
+  }).catch(function(err){
+    var s = $('sync');
+    if(s && !silent){ s.textContent = '云端读取失败：'+err.message+'（当前显示初始排期，暂不可保存）'; s.className='msg err'; }
+  });
+}
+function writeCloud(rec, id){
+  var url = id ? DB.replace('/meetings.json','/meetings/'+encodeURIComponent(id)+'.json') : DB;
+  return fetch(url,{method: id?'PUT':'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(rec)})
+    .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); });
+}
+function delCloud(id){
+  return fetch(DB.replace('/meetings.json','/meetings/'+encodeURIComponent(id)+'.json'),{method:'DELETE'})
+    .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); });
+}
+
+function msg(t,type){ var e=$('fmsg'); e.textContent=t||''; e.className='msg'+(type?' '+type:''); }
+function parseTime(raw){
+  var s=String(raw||'').trim();
+  if(!s) return {s:'',e:''};
+  if(s==='时段待定') return {s:'时段待定',e:''};
+  var m=s.match(/^(\d{1,2}:\d{2})\s*[-–—~至]\s*(\d{1,2}:\d{2})$/);
+  if(m) return {s:m[1].padStart(5,'0'), e:m[2].padStart(5,'0')};
+  return null;
+}
+function openModal(iso){
+  CURDAY=iso; EDITID=''; PENDING_DEL='';
+  $('mtitle').textContent='编辑日程 · '+dayLabel(iso);
+  $('delBtn').style.display='none';
+  $('saveBtn').textContent='新增会议';
+  $('fTime').value=''; $('fWho').value=''; $('fName').value=''; $('fCat').value='book';
+  $('fDual').checked=false; $('fNote').value='';
+  msg('');
+  renderItems();
+  $('mask').classList.add('show');
+  setTimeout(function(){ try{$('fName').focus();}catch(e){} },50);
+}
+function closeModal(){ $('mask').classList.remove('show'); PENDING_DEL=''; }
+function renderItems(){
+  var list = byDate(CURDAY);
+  var h = '<div class="sec-title">当日会议（'+list.length+' 场）</div>';
+  if(!list.length) h += '<div style="font-size:12px;color:var(--muted);margin-bottom:12px">当日暂无会议，可在下方新增。</div>';
+  list.forEach(function(m){
+    var ts=timeStr(m), who=dispWho(m);
+    var head=[ts,who].filter(Boolean).join(' ');
+    h += '<div class="item"><div><div class="meta">'+(head?esc(head):'未填时段')+' · '+(m.cat==='fix'?'固定会议':'预约会议')+'</div>'+
+         '<div class="ttl">'+esc(m.name)+(m.dual?'【雪总＋赖老师】':'')+'</div>'+
+         (m.note?'<div class="meta" style="margin-top:4px">'+esc(m.note)+'</div>':'')+'</div>'+
+         '<div class="acts"><button class="mini" data-edit="'+esc(m._id||'')+'">编辑</button>'+
+         '<button class="mini danger" data-del="'+esc(m._id||'')+'">'+(PENDING_DEL===m._id?'确认删除？':'删除')+'</button></div></div>';
+  });
+  $('items').innerHTML=h;
+}
+function fillForm(m){
+  EDITID=m._id||''; PENDING_DEL='';
+  $('fTime').value=timeStr(m);
+  $('fWho').value=(m.who==='—'||!m.who)?'':m.who;
+  $('fName').value=m.name||'';
+  $('fCat').value=(m.cat==='fix')?'fix':'book';
+  $('fDual').checked=!!m.dual;
+  $('fNote').value=m.note||'';
+  $('delBtn').style.display=EDITID?'inline-block':'none';
+  $('saveBtn').textContent='保存修改';
+  msg('');
+  try{ $('fName').scrollIntoView({block:'nearest'}); }catch(e){}
+}
+function submitForm(){
+  var name=String($('fName').value||'').trim();
+  if(!name) return msg('请填写会议主题','err');
+  var t=parseTime($('fTime').value);
+  if(!t) return msg('时间格式：14:00–16:30、时段待定，或留空（整天）','err');
+  var cat=$('fCat').value;
+  var who=String($('fWho').value||'').trim()||'—';
+  var rec={
+    d:CURDAY, s:t.s, e:t.e, dur:(t.e?'':(t.s?'待定':'')),
+    name:name, cat:cat, tag:(cat==='fix'?'固定会议':'预约会议'),
+    src:(EDITID?'网页编辑':'网页新增'), who:who,
+    note:String($('fNote').value||'').trim(), dual:$('fDual').checked
+  };
+  var btn=$('saveBtn'); btn.disabled=true; msg('正在保存到云端…');
+  writeCloud(rec,EDITID).then(function(){
+    btn.disabled=false; msg('已保存到云端','ok');
+    EDITID=''; PENDING_DEL=''; $('delBtn').style.display='none'; $('saveBtn').textContent='新增会议';
+    $('fTime').value=''; $('fWho').value=''; $('fName').value=''; $('fDual').checked=false; $('fNote').value='';
+    return loadCloud(true);
+  }).then(function(){ renderItems(); })
+    .catch(function(err){ btn.disabled=false; msg('保存失败：'+err.message+'（未写入云端，请重试）','err'); });
+}
+function doDel(id){
+  if(!id) return;
+  if(PENDING_DEL!==id){
+    PENDING_DEL=id; renderItems();
+    msg('请再点一次「确认删除？」；删除后云端立即生效，不可恢复。','err');
+    return;
+  }
+  PENDING_DEL='';
+  msg('正在删除…');
+  delCloud(id).then(function(){
+    if(EDITID===id){ EDITID=''; $('delBtn').style.display='none'; $('saveBtn').textContent='新增会议'; }
+    msg('已删除','ok');
+    return loadCloud(true);
+  }).then(function(){ renderItems(); })
+    .catch(function(err){ msg('删除失败：'+err.message,'err'); });
+}
+
+function init(){
+  $('cal').addEventListener('click',function(e){
+    var c=e.target.closest('[data-iso]');
+    if(c) openModal(c.getAttribute('data-iso'));
+  });
+  $('items').addEventListener('click',function(e){
+    var b=e.target; if(b.tagName!=='BUTTON') return;
+    var id=b.getAttribute('data-edit');
+    if(id){ var m=MEETINGS.filter(function(x){return x._id===id;})[0]; if(m) fillForm(m); return; }
+    var did=b.getAttribute('data-del');
+    if(did) doDel(did);
+  });
+  $('saveBtn').onclick=submitForm;
+  $('delBtn').onclick=function(){ doDel(EDITID); $('delBtn').textContent='删除当前编辑'; };
+  $('cancelBtn').onclick=closeModal;
+  $('xBtn').onclick=closeModal;
+  $('mask').onclick=function(e){ if(e.target===$('mask')) closeModal(); };
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape') closeModal(); });
+  apply();
+  loadCloud(false);
+  setInterval(function(){ loadCloud(true); },4000);
+}
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
+</script>
+</body>
+</html>
